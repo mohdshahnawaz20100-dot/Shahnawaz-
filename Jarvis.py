@@ -2615,6 +2615,11 @@ def install():
     """Load embedded modules into sys.modules so legacy imports keep working."""
     loaded = {}
     for name, payload in _EMBEDDED.items():
+        # gen_session.py is an interactive, one-time helper that asks for
+        # API_ID/API_HASH with input(). Keep its source embedded for the
+        # two-file bundle, but never execute it during Render bot startup.
+        if name == "gen_session":
+            continue
         if name in _sys.modules:
             loaded[name] = _sys.modules[name]
             continue
